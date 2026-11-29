@@ -264,3 +264,110 @@ git branch -a
 - [Git documentation - git switch](https://git-scm.com/docs/git-switch)
 - [Git documentation - git commit](https://git-scm.com/docs/git-commit)
 - [Git documentation - git push](https://git-scm.com/docs/git-push)
+
+---
+
+## Step 00.4 - `.gitignore` and keeping secrets out of the repository
+
+**Completed:** 2026-11-29
+
+### Goal
+
+Understand how Git decides which files to track and how to prevent passwords, keys
+and tokens from reaching GitHub.
+
+### Theory
+
+- `.gitignore` lists file patterns that Git does not track:
+  `*` matches any characters, a trailing `/` matches a folder, `#` starts a comment.
+- Patterns in this repository: `*.key`, `*.pem`, `*.pfx` (private keys and
+  certificates), `*.env` (passwords and tokens), `*.credential.xml` (exported
+  PowerShell credentials), `secrets/`, `.vscode/` and OS files.
+- `.gitignore` works **only for untracked files**. A file that was already committed
+  stays tracked, and its content stays in the history forever.
+- To stop tracking an already committed file: `git rm --cached <file>` (the file
+  stays on disk).
+- If a secret is leaked: **rotate it immediately** (new password or token), then clean
+  up the repository and report it according to the security procedure.
+- `git add -f` can force an ignored file into a commit. Never use it for secrets.
+- `.gitignore` is a safety net. Secrets should be kept in a password manager, not in
+  the repository folder. Documentation uses placeholders such as `<password>`.
+
+### Real-world application
+
+Leaked credentials in repositories are a common cause of security incidents. In this
+lab, secrets include the local Administrator password, the DSRM password, the domain
+join account and API tokens for Proxmox and pfSense. None of them may appear in the
+repository.
+
+### GUI method (GitHub Desktop)
+
+1. Create `lab-test.env` with a fake value (`PASSWORD=NotARealPassword123`) and
+   `lab-test.txt` in the repository folder.
+2. Open the **Changes** tab in GitHub Desktop.
+
+#### GUI verification
+
+- Both files exist on disk (`Get-ChildItem -Filter "lab-test.*"`).
+- **Changes** lists only `lab-test.txt`; `lab-test.env` is ignored because of `*.env`.
+
+### PowerShell method (`git` CLI)
+
+```powershell
+Set-Location D:\Repos\windows-server-active-directory-lab
+git status
+git status --ignored
+git check-ignore -v lab-test.env
+git check-ignore -v lab-test.txt
+
+# Clean up the test files
+Remove-Item -Path .\lab-test.env, .\lab-test.txt
+git status
+```
+
+| Command | Purpose |
+|---------|---------|
+| `git status --ignored` | Also lists ignored files in an **Ignored files** section. |
+| `git check-ignore -v <file>` | Shows the `.gitignore` file, line and pattern that ignores a path; no output means the path is not ignored. |
+| `Get-ChildItem -Filter <pattern>` | Lists files matching a name pattern. |
+| `Set-Content -Path <file> -Value <text>` | Creates a file (or overwrites it) with the given text. |
+| `Remove-Item -Path <a>, <b>` | Deletes one or more files. |
+
+#### PowerShell verification
+
+- `git status --ignored`: `lab-test.txt` under **Untracked files**, `lab-test.env`
+  under **Ignored files**.
+- `git check-ignore -v` returned `.gitignore:5:*.env` for the `.env` file and no
+  output for the `.txt` file.
+- Test files removed; `git status` reports a clean working tree.
+
+### Troubleshooting
+
+| Problem | Cause | Resolution |
+|---------|-------|------------|
+| `NewItem : The term 'NewItem' is not recognized` | Missing hyphen; cmdlets use the `Verb-Noun` format. | Use `New-Item`. |
+| `Remove-Item : Cannot find path ... lat-text.txt` | Typo in one of several paths. | Each path is processed separately: the other files were still removed. Read which object the error refers to. Use **Tab** completion for file names. |
+
+### Lessons learned
+
+- `git check-ignore` matches **names** against the rules; the file does not have to
+  exist, so protection can be checked before a secret file is created.
+- A red error message does not always mean that the whole command failed.
+
+### References
+
+- [Git documentation - gitignore](https://git-scm.com/docs/gitignore)
+- [Git documentation - git check-ignore](https://git-scm.com/docs/git-check-ignore)
+- [GitHub Docs - Ignoring files](https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files)
+- [GitHub Docs - Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+
+---
+
+## Module 00 summary
+
+**Status:** Completed (2026-11-29)
+
+Skills gained: repository, commit, branch and Pull Request basics; cloning with
+GitHub Desktop and `git`; the full change cycle (branch, commit, push, Pull Request,
+merge, branch clean-up); Git identity with a private noreply email; `.gitignore`
+and handling of secrets.

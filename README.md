@@ -69,8 +69,8 @@ Progression to the next task requires successful verification and confirmation t
 
 | Module | Topic | Status |
 |--------|-------|--------|
-| 00 | GitHub and Project Organisation | In Progress |
-| 01 | Windows Server Environment Preparation | Not Started |
+| 00 | GitHub and Project Organisation | Completed |
+| 01 | Windows Server Environment Preparation | In Progress |
 | 02 | Network Configuration | Not Started |
 | 03 | Active Directory Fundamentals | Not Started |
 | 04 | User and Group Management | Not Started |
@@ -125,6 +125,6 @@ This repository also serves as a technical learning journal and professional IT 
 
 **Status:** In Progress
 
-**Current Module:** Module 00 — GitHub and Project Organisation
+**Current Module:** Module 01 — Windows Server Environment Preparation
 
 **Project Started:** November 2026
