@@ -14,11 +14,14 @@ Where possible, every step is done twice: GUI first, then PowerShell.
 - 00.4 `.gitignore` and keeping secrets out of the repository
 
 ## Module 01 – Windows Server Environment Preparation
-- 01.1 Inventory of the existing Windows Server VM (version, edition, resources)
-- 01.2 Proxmox VM review (CPU type, RAM, disks, VirtIO drivers, QEMU Guest Agent)
-- 01.3 Proxmox snapshot and backup before changes
-- 01.4 Naming conventions (domain name, server names, OUs, accounts)
-- 01.5 Windows Update, time zone and computer name
+- 01.1 Inventory of the existing Windows Server VM (version, edition, resources) – result: replace it with a new Windows Server 2025 VM
+- 01.2 VM design and preparing installation media in Proxmox (Windows Server 2025 ISO, VirtIO drivers ISO)
+- 01.3 Creating the VM in Proxmox (UEFI, TPM, CPU type, VirtIO SCSI, VirtIO network, QEMU Guest Agent)
+- 01.4 Installing Windows Server 2025 (loading VirtIO drivers during setup)
+- 01.5 Post-installation: VirtIO guest tools, QEMU Guest Agent, first Proxmox backup
+- 01.6 Naming conventions (domain name, server names, OUs, accounts)
+- 01.7 Windows Update, time zone and computer name
+- 01.8 Decommissioning the old Windows Server 2022 Evaluation VM
 
 ## Module 02 – Network Configuration
 - 02.1 IP addressing and VLAN plan for the lab
