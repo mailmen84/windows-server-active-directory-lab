@@ -263,3 +263,36 @@ vzdump 116 --storage PBS-Backup --mode snapshot --notes-template "{{guestname}} 
 
 - [Proxmox VE - Backup and Restore](https://pve.proxmox.com/pve-docs/chapter-vzdump.html)
 - [Proxmox Backup Server documentation](https://pbs.proxmox.com/docs/)
+
+---
+
+## Step 01.6 - Naming conventions
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Choose names that will be used for years: the AD domain name (practically impossible
+to change later), server names and account formats.
+
+### Theory
+
+- An AD domain has a **DNS name** (used by DNS, Kerberos and UPN logons) and a
+  **NetBIOS name** (max 15 characters, used in `DOMAIN\user` logons).
+- Microsoft recommends a subdomain of a registered public domain (for example
+  `ad.example.com`), not `.local` or invented top-level domains.
+- Server names describe the role and instance (`DC01`), not hardware or nicknames.
+- Separate standard and administrative accounts reduce the impact of phishing and
+  malware: daily work never runs with Domain Admin rights.
+
+### Decisions
+
+- Domain: `ad.nodecrafts.org`, NetBIOS `HOMELAB`.
+- First Domain Controller: `DC01`.
+- Accounts: `<initial><surname>`, admin accounts with the `adm-` prefix.
+- The Proxmox VM name stays `WindowsSerwer` (identified by VMID 116 and tags).
+
+Full details: [`docs/lab/naming-conventions.md`](../lab/naming-conventions.md).
+
+No GUI or PowerShell configuration in this step (planning only). The names are applied
+in step 01.7 (computer name) and Module 03 (domain).

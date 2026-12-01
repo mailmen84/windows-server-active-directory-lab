@@ -5,9 +5,9 @@
 | Item | Value |
 |------|-------|
 | Current module | Module 01 - Windows Server Environment Preparation |
-| Current step | 01.6 - Naming conventions (domain name, server names, OUs, accounts) |
-| Last completed task | 01.5 - Post-installation and the first backup |
-| Current task | Choose the AD domain name and naming conventions |
+| Current step | 01.7 - Windows Update, time zone and computer name |
+| Last completed task | 01.6 - Naming conventions |
+| Current task | Set the time zone, rename the server to DC01 and install updates |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
@@ -26,11 +26,11 @@
 | 2026-12-01 | 01.2, 01.4 | Installation media and Windows Server 2025 installation | Done independently: VM 116, Windows Server 2025 Standard, activated. |
 | 2026-12-01 | 01.3 | Reviewing and hardening the VM configuration | GUI: discard, start at boot, start order, protection. CLI: `qm config`, `qm guest cmd`, `qm set`. Solved a VNC access problem with an SSH tunnel. |
 | 2026-12-01 | 01.5 | Post-installation and the first backup | VirtIO Guest Tools installed, ISOs detached. Protected snapshot-mode backup of VM 116 on Proxmox Backup Server (fs-freeze OK). |
+| 2026-12-01 | 01.6 | Naming conventions | Domain `ad.nodecrafts.org` (NetBIOS `HOMELAB`), server `DC01`, accounts `<initial><surname>` / `adm-`. See [naming conventions](docs/lab/naming-conventions.md). |
 
 ## Outstanding Questions
 
 - VLAN and IP addressing plan for the lab.
-- Domain name for the lab.
 
 ## Planned Topics (requested by the learner)
 
@@ -43,4 +43,4 @@
 
 ## Next Planned Task
 
-Step 01.7 - Windows Update, time zone and computer name.
+Step 01.8 - Decommissioning the old Windows Server 2022 Evaluation VM.
