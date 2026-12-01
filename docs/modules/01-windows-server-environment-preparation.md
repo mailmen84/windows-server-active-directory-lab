@@ -78,3 +78,119 @@ optional second DC on separate hardware (Module 11).
 - [Microsoft Learn - Windows Server 2025 hardware requirements](https://learn.microsoft.com/en-us/windows-server/get-started/hardware-requirements)
 - [Microsoft Learn - Upgrade and conversion options for Windows Server](https://learn.microsoft.com/en-us/windows-server/get-started/upgrade-conversion-options)
 - [Microsoft Learn - Virtualized domain controller architecture](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controller-architecture)
+
+---
+
+## Steps 01.2 and 01.4 - Installation media and Windows Server 2025 installation
+
+**Completed:** 2026-12-01 (done independently by the learner)
+
+- Installation media in Proxmox storage `iso-library`: Windows Server 2025 ISO
+  (June 2025 update) and `virtio-win-0.1.302.iso`.
+- New VM **116** (`WindowsSerwer`) on node `proxmox` with
+  **Windows Server 2025 Standard (Desktop Experience), activated**.
+- Device Manager: no missing drivers (all VirtIO drivers installed).
+
+Initial state after installation: random computer name, `WORKGROUP`, time zone set to
+Pacific Time, no updates installed, network profile **Public**. These are handled in
+step 01.7 and Module 02.
+
+---
+
+## Step 01.3 - Reviewing and hardening the VM configuration in Proxmox
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Review a VM built by someone else against the design, and prepare it for 24/7
+operation as a Domain Controller.
+
+### Theory
+
+| Setting | Value | Why |
+|---------|-------|-----|
+| OS Type | Microsoft Windows 11/2022/2025 (`ostype: win11`) | Windows defaults, e.g. RTC in local time |
+| Machine | `pc-q35-11.1` | Modern chipset with PCIe |
+| BIOS | OVMF (UEFI), EFI disk with pre-enrolled keys (Microsoft 2023 certificates) | UEFI boot with Secure Boot |
+| TPM State | v2.0 | Security features (BitLocker, Credential Guard) |
+| CPU | 1 socket, 8 cores, `x86-64-v2-AES` | Meets Windows Server 2025 CPU requirements; keeps the VM portable between hosts (shown in Windows as "QEMU Virtual CPU version 2.5+") |
+| Memory | 12 GiB, `balloon: 0` | Fixed memory for a Domain Controller |
+| SCSI controller | VirtIO SCSI single | Best disk performance |
+| Hard disk | 150 GB on `local-zfs`, `iothread=1`, `ssd=1`, `discard=on` | `discard` returns freed space to the ZFS pool (TRIM) |
+| Network | VirtIO, `vmbr0`, Proxmox firewall enabled | Best network performance |
+| QEMU Guest Agent | Enabled, agent running in Windows | Proxmox shows the IP, shuts down cleanly, makes consistent backups |
+| `vmgenid` | Present | VM-Generation ID lets Windows detect a snapshot restore and protect the AD database |
+
+### Real-world application
+
+Servers built by another person are reviewed before they go into production.
+Settings for automatic start, start order and deletion protection make a Domain
+Controller survive host reboots and human mistakes.
+
+### GUI method (Proxmox web interface)
+
+Changes applied:
+
+1. **Hardware** -> **Hard Disk (scsi0)** -> **Edit** -> **Discard**.
+2. **Options** -> **Start at boot**: Yes.
+3. **Options** -> **Start/Shutdown order**: `order=1` (the DC starts first).
+4. **Options** -> **Protection**: Yes (prevents accidental deletion).
+5. Full shutdown from Windows, then **Start** in Proxmox (hardware changes need a
+   full VM stop, not a guest restart).
+
+#### GUI verification
+
+- `discard=on` on `scsi0`, no pending (red) changes.
+- **Summary** shows the Windows IP address, so the QEMU Guest Agent works.
+- Memory usage close to 100% in **Summary** is expected with ballooning disabled;
+  real usage is visible in Windows Task Manager.
+
+### CLI method (Proxmox shell, `qm`)
+
+```bash
+qm list
+qm config 116
+qm guest cmd 116 get-osinfo
+qm set 116 --tags "dc;windows-server"
+qm set 116 --description "Primary Domain Controller (planned). Windows Server 2025 Standard."
+```
+
+| Command | Purpose |
+|---------|---------|
+| `qm list` | List all VMs with VMID, name and status. |
+| `qm config <vmid>` | Show the VM configuration (`/etc/pve/qemu-server/<vmid>.conf`). |
+| `qm guest cmd <vmid> get-osinfo` | Ask the guest OS for its version through the QEMU Guest Agent. |
+| `qm set <vmid> --tags "<a>;<b>"` | Set tags (quoted, because `;` is special in the shell). |
+| `qm set <vmid> --description "<text>"` | Set the notes shown in **Summary**. |
+| `qm set <vmid> --delete tags,description` | Roll back the tags and description. |
+
+#### CLI verification
+
+- `qm config 116` shows `onboot: 1`, `startup: order=1`, `protection: 1`, `agent: 1`
+  and `discard=on`.
+- `get-osinfo` returns `"pretty-name": "Windows Server 2025 Standard"`.
+- Tags and description are visible in the GUI.
+
+### Troubleshooting
+
+| Problem | Cause | Resolution |
+|---------|-------|------------|
+| `400 not enough arguments` from `qm set` | VMID missing. | Always pass the VMID: `qm set 116 ...`. Check the VMID before every change. |
+| TigerVNC cannot connect (socket error) to a VM with `args: -vnc 127.0.0.1:77` | The extra VNC server listens only on `127.0.0.1` of the Proxmox host (port 5900 + 77 = 5977). There was no port conflict (other VM uses `:78`). | Use an SSH tunnel from the workstation: `ssh -L 5977:127.0.0.1:5977 root@<proxmox-ip>`, then connect TigerVNC to `localhost:5977`. Never bind this VNC to `0.0.0.0`: it has no password. |
+
+Diagnostic commands used:
+
+```bash
+grep -H "^args" /etc/pve/qemu-server/*.conf   # which VMs have custom args
+ss -tlnp | grep ':59'                         # which VNC ports are listening, and where
+```
+
+Note: the custom `args` VNC setting is not visible in the Proxmox GUI. It will be
+reviewed again when Remote Desktop (RDP) is configured.
+
+### References
+
+- [Proxmox VE - QEMU/KVM virtual machines](https://pve.proxmox.com/pve-docs/chapter-qm.html)
+- [Proxmox VE wiki - Windows 2025 guest best practices](https://pve.proxmox.com/wiki/Windows_2025_guest_best_practices)
+- [Proxmox VE - qm manual page](https://pve.proxmox.com/pve-docs/qm.1.html)
