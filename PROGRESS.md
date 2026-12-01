@@ -5,9 +5,9 @@
 | Item | Value |
 |------|-------|
 | Current module | Module 02 - Network Configuration |
-| Current step | 02.1 - IP addressing and VLAN plan for the lab |
-| Last completed task | 01.8 - Decommissioning the old Windows Server 2022 VM |
-| Current task | Plan IP addressing and VLAN for the lab |
+| Current step | 02.3 - DNS client settings for a future Domain Controller |
+| Last completed task | 02.2 - Static IP address on DC01 |
+| Current task | Plan DNS client settings for DC01 before promotion |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
@@ -29,10 +29,12 @@
 | 2026-12-01 | 01.6 | Naming conventions | Domain `ad.nodecrafts.org` (NetBIOS `HOMELAB`), server `DC01`, accounts `<initial><surname>` / `adm-`. See [naming conventions](docs/lab/naming-conventions.md). |
 | 2026-12-01 | 01.7 | Time zone, computer name and Windows Update | GMT Standard Time, NTP sync verified (`w32tm`). Renamed to `DC01`. Fully updated, active hours 06:00-00:00. |
 | 2026-12-01 | 01.8 | Decommissioning the old Windows Server 2022 VM | Old VM deleted in Proxmox. Verified with `qm list` and `pvesm list`: no orphaned disks, no backup job entries. Module 01 completed. |
+| 2026-12-01 | 02.1 | IP addressing and VLAN plan | DC01 in VLAN 20; static address `192.168.20.20/24` outside the DHCP pool. See [IP plan](docs/lab/ip-plan.md). |
+| 2026-12-01 | 02.2 | Static IP address on DC01 | Set in `ncpa.cpl`; verified with `Get-NetIPAddress` (Manual, /24), `Get-NetIPConfiguration`, ping and `Resolve-DnsName`. See [module notes](docs/modules/02-network-configuration.md). |
 
 ## Outstanding Questions
 
-- VLAN and IP addressing plan for the lab.
+- None.
 
 ## Planned Topics (requested by the learner)
 
@@ -45,4 +47,4 @@
 
 ## Next Planned Task
 
-Step 02.2 - Static IP address configuration on the server.
+Step 02.4 - pfSense firewall rules and connectivity tests.
