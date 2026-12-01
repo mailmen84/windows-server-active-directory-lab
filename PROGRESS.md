@@ -4,10 +4,10 @@
 
 | Item | Value |
 |------|-------|
-| Current module | Module 01 - Windows Server Environment Preparation |
-| Current step | 01.8 - Decommissioning the old Windows Server 2022 VM |
-| Last completed task | 01.7 - Time zone, computer name and Windows Update |
-| Current task | Remove the old Windows Server 2022 Evaluation VM safely |
+| Current module | Module 02 - Network Configuration |
+| Current step | 02.1 - IP addressing and VLAN plan for the lab |
+| Last completed task | 01.8 - Decommissioning the old Windows Server 2022 VM |
+| Current task | Plan IP addressing and VLAN for the lab |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
@@ -28,6 +28,7 @@
 | 2026-12-01 | 01.5 | Post-installation and the first backup | VirtIO Guest Tools installed, ISOs detached. Protected snapshot-mode backup of VM 116 on Proxmox Backup Server (fs-freeze OK). |
 | 2026-12-01 | 01.6 | Naming conventions | Domain `ad.nodecrafts.org` (NetBIOS `HOMELAB`), server `DC01`, accounts `<initial><surname>` / `adm-`. See [naming conventions](docs/lab/naming-conventions.md). |
 | 2026-12-01 | 01.7 | Time zone, computer name and Windows Update | GMT Standard Time, NTP sync verified (`w32tm`). Renamed to `DC01`. Fully updated, active hours 06:00-00:00. |
+| 2026-12-01 | 01.8 | Decommissioning the old Windows Server 2022 VM | Old VM deleted in Proxmox. Verified with `qm list` and `pvesm list`: no orphaned disks, no backup job entries. Module 01 completed. |
 
 ## Outstanding Questions
 
@@ -44,4 +45,4 @@
 
 ## Next Planned Task
 
-Step 02.1 - IP addressing and VLAN plan for the lab (Module 02).
+Step 02.2 - Static IP address configuration on the server.

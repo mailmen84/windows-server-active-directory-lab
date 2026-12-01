@@ -373,3 +373,56 @@ Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' |
 - [Windows Time service tools and settings](https://learn.microsoft.com/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
 - [Rename-Computer](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/rename-computer)
 - [Get-HotFix](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-hotfix)
+
+---
+
+## Step 01.8 - Decommissioning the old Windows Server 2022 VM
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Remove the old Windows Server 2022 Datacenter Evaluation VM (inventoried in 01.1) now
+that the new Windows Server 2025 VM (VM 116, `DC01`) is installed, updated and backed up,
+and make sure nothing is left behind.
+
+### Theory
+
+- Keep the old system until the replacement works, then remove it so it does not use
+  resources or confuse future work.
+- When a VM is deleted in Proxmox, two options matter: **Purge from job configurations**
+  (removes the VM from backup/replication jobs) and **Destroy unreferenced disks**
+  (removes disks not attached in the VM config). Without them, orphaned disks or stale
+  job entries can remain.
+- Backups on Proxmox Backup Server are **not** deleted together with the VM.
+
+### GUI method
+
+1. The old VM was deleted from the Proxmox web interface by the learner.
+2. Checks: **Datacenter** -> **Backup** -> **Job Detail** (no entry for the old VM),
+   node -> **local-zfs** -> **VM Disks** (no disks with the old VMID),
+   **PBS-Backup** -> **Backups** (no backups of the old VM existed).
+
+### CLI verification (Proxmox shell)
+
+```bash
+qm list
+pvesm list local-zfs --content images
+zfs list -t volume
+```
+
+### Verification results
+
+- `qm list`: the old VM is gone; VM 116 `WindowsSerwer` is running. VMs 114 and 115
+  are unrelated (not part of this lab) and were left untouched.
+- `pvesm list local-zfs`: every volume belongs to an existing VMID; no orphaned disks.
+- VM 116 has three volumes: `disk-0` (EFI vars, 1 MiB), `disk-1` (system, 150 GiB),
+  `disk-2` (TPM state, 4 MiB).
+- Some VMs have no volumes on `local-zfs` because their disks are on another storage.
+
+### Lessons learned
+
+- `zfs list -t volum` fails (`invalid type`) and prints the full help: the type is
+  `volume`.
+
+Module 01 is completed.
