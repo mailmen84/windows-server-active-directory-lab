@@ -194,3 +194,72 @@ reviewed again when Remote Desktop (RDP) is configured.
 - [Proxmox VE - QEMU/KVM virtual machines](https://pve.proxmox.com/pve-docs/chapter-qm.html)
 - [Proxmox VE wiki - Windows 2025 guest best practices](https://pve.proxmox.com/wiki/Windows_2025_guest_best_practices)
 - [Proxmox VE - qm manual page](https://pve.proxmox.com/pve-docs/qm.1.html)
+
+---
+
+## Step 01.5 - Post-installation and the first backup
+
+**Completed:** 2026-12-01
+
+### Post-installation
+
+- VirtIO Guest Tools installed in Windows (QEMU Guest Agent running; the VM IP is
+  visible in Proxmox).
+- Installation ISO images detached from the VM.
+- First Windows updates downloaded automatically and installed manually, followed by
+  a restart (no services were running yet).
+
+### Theory
+
+| Term | Meaning |
+|------|---------|
+| Snapshot | A point in time stored on the same storage as the VM. Fast, but lost together with the storage. Not a backup. |
+| Backup (`vzdump`) | A full copy of the VM stored separately, here on Proxmox Backup Server (PBS). |
+| Snapshot mode | The VM keeps running. The QEMU Guest Agent asks Windows (VSS) to freeze file systems (`fs-freeze` / `fs-thaw`) for a consistent copy. |
+| Deduplication | PBS stores each data chunk once; later backups only send changed chunks. |
+| Protection | A protected backup is never removed by retention (prune) rules. |
+| 3-2-1 rule | 3 copies, 2 different media, 1 off-site. |
+
+Restoring this backup is safe because the server is not a Domain Controller yet.
+Domain Controller restore rules are covered in Module 10.
+
+### Real-world application
+
+A backup is taken and verified before every major change. New VMs must be checked
+against existing backup jobs: a job that selects specific VMs silently skips new ones.
+
+### Lab backup infrastructure
+
+- **Proxmox Backup Server** on the Dell PowerEdge R730 (separate physical server),
+  Proxmox storage `PBS-Backup`.
+- Automatic backup job includes VM 116 with all disks (`scsi0`, `efidisk0`,
+  `tpmstate0`).
+- PBS verify job runs twice a week.
+
+### GUI method (Proxmox web interface)
+
+1. **Datacenter** -> **Backup** -> job -> **Job Detail**: VM 116 included.
+2. **VM 116** -> **Backup** -> **Backup now**: storage `PBS-Backup`, mode **Snapshot**,
+   notes `Clean Install, activated.`
+3. Select the backup -> **Change Protection** (only the manual "clean install" backup;
+   automatic backups stay unprotected so retention can remove them).
+
+### Verification
+
+- Task log: `issuing guest-agent 'fs-freeze' command`, `'fs-thaw'`,
+  `attaching TPM drive to QEMU for backup`, `Backup job finished successfully`,
+  `TASK OK` (duration 4 min 15 s).
+- `backup is sparse: 127.17 GiB (84%) total zero data` and
+  `backup was done incrementally, reused 127.17 GiB (84%)` (deduplication).
+- The backup is listed with its notes and the protection flag.
+
+### CLI equivalent (for reference)
+
+```bash
+vzdump 116 --storage PBS-Backup --mode snapshot --notes-template "{{guestname}} Clean Install, activated."
+```
+
+### References
+
+- [Proxmox VE - Backup and Restore](https://pve.proxmox.com/pve-docs/chapter-vzdump.html)
+- [Proxmox Backup Server documentation](https://pbs.proxmox.com/docs/)

@@ -5,9 +5,9 @@
 | Item | Value |
 |------|-------|
 | Current module | Module 01 - Windows Server Environment Preparation |
-| Current step | 01.5 - Post-installation: VirtIO guest tools, QEMU Guest Agent, first Proxmox backup |
-| Last completed task | 01.3 - Reviewing and hardening the VM configuration in Proxmox |
-| Current task | Finish the post-installation tasks and create the first backup of VM 116 |
+| Current step | 01.6 - Naming conventions (domain name, server names, OUs, accounts) |
+| Last completed task | 01.5 - Post-installation and the first backup |
+| Current task | Choose the AD domain name and naming conventions |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
@@ -25,6 +25,7 @@
 | 2026-11-30 | 01.1 | Inventory of the existing Windows Server VM | Windows Server 2022 Datacenter Evaluation, never updated. Decision: build a new Windows Server 2025 VM. See [module notes](docs/modules/01-windows-server-environment-preparation.md). |
 | 2026-12-01 | 01.2, 01.4 | Installation media and Windows Server 2025 installation | Done independently: VM 116, Windows Server 2025 Standard, activated. |
 | 2026-12-01 | 01.3 | Reviewing and hardening the VM configuration | GUI: discard, start at boot, start order, protection. CLI: `qm config`, `qm guest cmd`, `qm set`. Solved a VNC access problem with an SSH tunnel. |
+| 2026-12-01 | 01.5 | Post-installation and the first backup | VirtIO Guest Tools installed, ISOs detached. Protected snapshot-mode backup of VM 116 on Proxmox Backup Server (fs-freeze OK). |
 
 ## Outstanding Questions
 
@@ -42,4 +43,4 @@
 
 ## Next Planned Task
 
-Step 01.6 - Naming conventions.
+Step 01.7 - Windows Update, time zone and computer name.
