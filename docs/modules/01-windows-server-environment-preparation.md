@@ -296,3 +296,80 @@ Full details: [`docs/lab/naming-conventions.md`](../lab/naming-conventions.md).
 
 No GUI or PowerShell configuration in this step (planning only). The names are applied
 in step 01.7 (computer name) and Module 03 (domain).
+
+---
+
+## Step 01.7 - Time zone, computer name and Windows Update
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Prepare the operating system before any role is installed: correct time, the final
+computer name and all current updates.
+
+### Theory
+
+- **Time:** Kerberos (the AD authentication protocol) rejects logons when clocks differ
+  by more than 5 minutes. The Windows Time service (W32Time) keeps the clock in sync via
+  NTP. A stand-alone server uses `time.windows.com`; after promotion the first Domain
+  Controller becomes the time source for the domain and gets a reliable external source.
+- **Stratum:** distance from a reference clock (0 = atomic clock, 1 = server attached to
+  it, and so on). Stratum 5 is normal for a client of a public NTP server.
+- **Computer name:** always set before promotion to a Domain Controller. Renaming a DC
+  later affects DNS, SRV records and replication.
+- **Updates:** a server is fully patched before it gets a role. Active hours prevent
+  automatic restarts while the server is in use; in companies the maintenance window is
+  set centrally with Group Policy, WSUS or Intune.
+
+### GUI method
+
+1. **Settings** -> **Time & language** -> **Date & time**: time zone
+   `(UTC+00:00) Dublin, Edinburgh, Lisbon, London`, set time automatically.
+2. **Server Manager** -> **Local Server** -> **Computer name** -> **Change...** ->
+   `DC01` (workgroup `WORKGROUP` unchanged) -> restart.
+3. **Settings** -> **Windows Update** -> **Check for updates** until
+   **You're up to date**. "Get the latest updates as soon as they're available" stays
+   **Off** (no preview updates on a server).
+4. **Advanced options** -> **Active hours** -> **Manually**: 06:00 to 00:00 (maximum
+   18 hours), so automatic restarts can only happen between midnight and 06:00.
+   Note the 12-hour clock: **12:00 AM** is midnight, **12:00 PM** is noon.
+
+### PowerShell verification
+
+```powershell
+Get-TimeZone
+Get-Date
+w32tm /query /status
+hostname
+$env:COMPUTERNAME
+Get-CimInstance Win32_ComputerSystem
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber
+Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' |
+    Select-Object ActiveHoursStart, ActiveHoursEnd
+```
+
+### Verification results
+
+- Time zone `GMT Standard Time`, daylight saving supported, clock correct.
+- `w32tm`: stratum 5, source `time.windows.com,0x8` (client mode), last successful sync
+  a few minutes before the check, poll interval 1024 s.
+- Computer name `DC01`, workgroup `WORKGROUP` (not domain-joined yet).
+- Windows Server 2025 Standard, version 10.0.26100.
+- Recent hotfixes installed on 2026-12-01 (security and cumulative updates);
+  Microsoft Defender updates are installed separately and do not appear in `Get-HotFix`.
+- Active hours: `ActiveHoursStart 6`, `ActiveHoursEnd 0`.
+
+### Lessons learned
+
+- `w32tm` parameters must be separated by spaces: `w32tm /query /status`.
+- Typos in class or cmdlet names (`Win32_OperatindSystem`, `Select-Objecr`) give
+  `Invalid class` or `CommandNotFoundException`: read the error, fix the name, run again.
+- Check `hostname` before running commands to be sure you are on the right machine.
+
+### References
+
+- [Windows Time service tools and settings](https://learn.microsoft.com/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
+- [Rename-Computer](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/rename-computer)
+- [Get-HotFix](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-hotfix)
