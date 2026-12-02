@@ -159,3 +159,85 @@ ipconfig /all
 
 - [DNS requirements for AD DS](https://learn.microsoft.com/windows-server/identity/ad-ds/plan/dns-and-ad-ds)
 - [Get-DnsClient](https://learn.microsoft.com/powershell/module/dnsclient/get-dnsclient)
+
+---
+
+## Step 02.4 - pfSense firewall rules and connectivity tests
+
+**Completed:** 2026-12-02
+
+### Goal
+
+Check whether domain members in VLAN 20 and VLAN 30 will be able to reach DC01, and
+test connectivity from DC01 to the DNS server it will forward to.
+
+### Theory
+
+- pfSense evaluates rules on the interface where traffic **enters**, top to bottom,
+  first match wins; unmatched traffic is blocked.
+- **NAT port forwards are processed before firewall rules.** A redirect changes the
+  destination before any pass rule is checked.
+- Hosts in the same VLAN as DC01 (VLAN 20) talk to it directly; pfSense is not involved.
+
+### GUI review (no changes)
+
+| Interface | Relevant rules / NAT |
+|-----------|----------------------|
+| SERVERS_V20 | Block DNS to anything except `PIHOLE`; allow SERVERS_V20 to any; NAT: any DNS (destination `*`, port 53) redirected to `PIHOLE` |
+| USERS_V30 | Block DNS to anything except `PIHOLE`; allow USERS_V30 to any; NAT: any DNS (destination `*`, port 53) redirected to `PIHOLE` |
+| LAN | Same idea; NAT source `! PIHOLE` to avoid a loop |
+
+Alias `PIHOLE` = the Pi-hole host.
+
+### Findings
+
+- VLAN 30 clients can reach DC01 on all non-DNS ports (Kerberos, LDAP, SMB, RPC) thanks
+  to "Allow USERS_V30 to any".
+- **DNS queries from VLAN 30 to DC01 would be redirected to Pi-hole** (and the block rule
+  would drop them anyway). Pi-hole does not host `ad.nodecrafts.org`, so domain join and
+  logon would fail even though the client is configured correctly.
+- DC01 can reach Pi-hole on port 53, which the DNS forwarder will need.
+
+### Planned change (after promotion, step 03.5)
+
+1. Alias `DOMAIN_CONTROLLERS` (`192.168.20.20`, later DC02).
+2. NAT redirect rules on USERS_V30 (UDP and TCP): destination `! DOMAIN_CONTROLLERS`
+   instead of `*`.
+3. Pass rule on USERS_V30 above "Block DNS bypass": USERS_V30 subnets ->
+   `DOMAIN_CONTROLLERS`, TCP/UDP 53.
+4. Test from a VLAN 30 client.
+
+The change is postponed because DC01 has no DNS server yet, so the rules could not be
+tested now.
+
+### PowerShell verification (on DC01)
+
+```powershell
+Test-NetConnection 192.168.10.2 -Port 53
+Resolve-DnsName doubleclick.net -Server 192.168.10.2
+Resolve-DnsName doubleclick.net -Server 8.8.8.8
+```
+
+### Verification results
+
+- `Test-NetConnection 192.168.10.2 -Port 53`: `TcpTestSucceeded : True`.
+- Query to Pi-hole for an ad domain: `0.0.0.0` / `::` (blocked).
+- Query "to 8.8.8.8": also `0.0.0.0` / `::`, which proves that pfSense silently
+  redirected the query to Pi-hole.
+- A mistyped address (`192.168.10.20`) also returned `TcpTestSucceeded : True` on
+  port 53: the redirect answers for any destination.
+
+### Lessons learned
+
+- A successful port test does not prove which host answered when NAT redirects are in
+  place.
+- DNS hijacking rules that protect a home network must have an exception for Domain
+  Controllers.
+
+Module 02 is completed.
+
+### References
+
+- [pfSense - Firewall rule processing order](https://docs.netgate.com/pfsense/en/latest/firewall/rule-methodology.html)
+- [pfSense - Redirecting client DNS requests](https://docs.netgate.com/pfsense/en/latest/recipes/dns-redirect.html)
+- [Test-NetConnection](https://learn.microsoft.com/powershell/module/nettcpip/test-netconnection)

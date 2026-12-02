@@ -4,10 +4,10 @@
 
 | Item | Value |
 |------|-------|
-| Current module | Module 02 - Network Configuration |
-| Current step | 02.4 - pfSense firewall rules and connectivity tests |
-| Last completed task | 02.3 - DNS client settings for a future Domain Controller |
-| Current task | Review pfSense rules between VLAN 30 and DC01 |
+| Current module | Module 03 - Active Directory Fundamentals |
+| Current step | 03.1 - AD DS concepts |
+| Last completed task | 02.4 - pfSense firewall rules and connectivity tests |
+| Current task | Learn forest, domain, Domain Controller, schema and Global Catalog |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
@@ -32,6 +32,7 @@
 | 2026-12-01 | 02.1 | IP addressing and VLAN plan | DC01 in VLAN 20; static address `192.168.20.20/24` outside the DHCP pool. See [IP plan](docs/lab/ip-plan.md). |
 | 2026-12-01 | 02.2 | Static IP address on DC01 | Set in `ncpa.cpl`; verified with `Get-NetIPAddress` (Manual, /24), `Get-NetIPConfiguration`, ping and `Resolve-DnsName`. See [module notes](docs/modules/02-network-configuration.md). |
 | 2026-12-02 | 02.3 | DNS client settings for a future Domain Controller | Theory: AD depends on DNS (SRV records), members use only DCs as DNS, forwarder to Pi-hole. DNS stays on Pi-hole until promotion. Verified with `Get-DnsClient`, `ipconfig /all`. |
+| 2026-12-02 | 02.4 | pfSense firewall rules and connectivity tests | Found that DNS redirect/block rules would send VLAN 30 domain DNS queries to Pi-hole. Fix planned as step 03.5 (after promotion). DC01 -> Pi-hole port 53 OK. Module 02 completed. |
 
 ## Outstanding Questions
 
@@ -44,8 +45,8 @@
 
 ## Unresolved Technical Issues
 
-- None.
+- pfSense DNS redirect on USERS_V30 must get an exception for Domain Controllers (step 03.5).
 
 ## Next Planned Task
 
-Module 03 - Active Directory Fundamentals (03.1 AD DS concepts).
+Step 03.2 - Installing the AD DS role.

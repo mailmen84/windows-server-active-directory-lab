@@ -34,6 +34,7 @@ Where possible, every step is done twice: GUI first, then PowerShell.
 - 03.2 Installing the AD DS role
 - 03.3 Promoting the first Domain Controller (new forest, AD-integrated DNS)
 - 03.4 Post-promotion verification (`dcdiag`, services, SYSVOL and NETLOGON)
+- 03.5 pfSense: allow DNS from VLAN 30 to the Domain Controllers (NAT redirect exception, pass rule) and test from a VLAN 30 client
 
 ## Module 04 – User and Group Management
 - 04.1 Organizational Unit (OU) design
