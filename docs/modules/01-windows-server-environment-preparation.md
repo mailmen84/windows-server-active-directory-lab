@@ -263,3 +263,166 @@ vzdump 116 --storage PBS-Backup --mode snapshot --notes-template "{{guestname}} 
 
 - [Proxmox VE - Backup and Restore](https://pve.proxmox.com/pve-docs/chapter-vzdump.html)
 - [Proxmox Backup Server documentation](https://pbs.proxmox.com/docs/)
+
+---
+
+## Step 01.6 - Naming conventions
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Choose names that will be used for years: the AD domain name (practically impossible
+to change later), server names and account formats.
+
+### Theory
+
+- An AD domain has a **DNS name** (used by DNS, Kerberos and UPN logons) and a
+  **NetBIOS name** (max 15 characters, used in `DOMAIN\user` logons).
+- Microsoft recommends a subdomain of a registered public domain (for example
+  `ad.example.com`), not `.local` or invented top-level domains.
+- Server names describe the role and instance (`DC01`), not hardware or nicknames.
+- Separate standard and administrative accounts reduce the impact of phishing and
+  malware: daily work never runs with Domain Admin rights.
+
+### Decisions
+
+- Domain: `ad.nodecrafts.org`, NetBIOS `HOMELAB`.
+- First Domain Controller: `DC01`.
+- Accounts: `<initial><surname>`, admin accounts with the `adm-` prefix.
+- The Proxmox VM name stays `WindowsSerwer` (identified by VMID 116 and tags).
+
+Full details: [`docs/lab/naming-conventions.md`](../lab/naming-conventions.md).
+
+No GUI or PowerShell configuration in this step (planning only). The names are applied
+in step 01.7 (computer name) and Module 03 (domain).
+
+---
+
+## Step 01.7 - Time zone, computer name and Windows Update
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Prepare the operating system before any role is installed: correct time, the final
+computer name and all current updates.
+
+### Theory
+
+- **Time:** Kerberos (the AD authentication protocol) rejects logons when clocks differ
+  by more than 5 minutes. The Windows Time service (W32Time) keeps the clock in sync via
+  NTP. A stand-alone server uses `time.windows.com`; after promotion the first Domain
+  Controller becomes the time source for the domain and gets a reliable external source.
+- **Stratum:** distance from a reference clock (0 = atomic clock, 1 = server attached to
+  it, and so on). Stratum 5 is normal for a client of a public NTP server.
+- **Computer name:** always set before promotion to a Domain Controller. Renaming a DC
+  later affects DNS, SRV records and replication.
+- **Updates:** a server is fully patched before it gets a role. Active hours prevent
+  automatic restarts while the server is in use; in companies the maintenance window is
+  set centrally with Group Policy, WSUS or Intune.
+
+### GUI method
+
+1. **Settings** -> **Time & language** -> **Date & time**: time zone
+   `(UTC+00:00) Dublin, Edinburgh, Lisbon, London`, set time automatically.
+2. **Server Manager** -> **Local Server** -> **Computer name** -> **Change...** ->
+   `DC01` (workgroup `WORKGROUP` unchanged) -> restart.
+3. **Settings** -> **Windows Update** -> **Check for updates** until
+   **You're up to date**. "Get the latest updates as soon as they're available" stays
+   **Off** (no preview updates on a server).
+4. **Advanced options** -> **Active hours** -> **Manually**: 06:00 to 00:00 (maximum
+   18 hours), so automatic restarts can only happen between midnight and 06:00.
+   Note the 12-hour clock: **12:00 AM** is midnight, **12:00 PM** is noon.
+
+### PowerShell verification
+
+```powershell
+Get-TimeZone
+Get-Date
+w32tm /query /status
+hostname
+$env:COMPUTERNAME
+Get-CimInstance Win32_ComputerSystem
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber
+Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' |
+    Select-Object ActiveHoursStart, ActiveHoursEnd
+```
+
+### Verification results
+
+- Time zone `GMT Standard Time`, daylight saving supported, clock correct.
+- `w32tm`: stratum 5, source `time.windows.com,0x8` (client mode), last successful sync
+  a few minutes before the check, poll interval 1024 s.
+- Computer name `DC01`, workgroup `WORKGROUP` (not domain-joined yet).
+- Windows Server 2025 Standard, version 10.0.26100.
+- Recent hotfixes installed on 2026-12-01 (security and cumulative updates);
+  Microsoft Defender updates are installed separately and do not appear in `Get-HotFix`.
+- Active hours: `ActiveHoursStart 6`, `ActiveHoursEnd 0`.
+
+### Lessons learned
+
+- `w32tm` parameters must be separated by spaces: `w32tm /query /status`.
+- Typos in class or cmdlet names (`Win32_OperatindSystem`, `Select-Objecr`) give
+  `Invalid class` or `CommandNotFoundException`: read the error, fix the name, run again.
+- Check `hostname` before running commands to be sure you are on the right machine.
+
+### References
+
+- [Windows Time service tools and settings](https://learn.microsoft.com/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings)
+- [Rename-Computer](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/rename-computer)
+- [Get-HotFix](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-hotfix)
+
+---
+
+## Step 01.8 - Decommissioning the old Windows Server 2022 VM
+
+**Completed:** 2026-12-01
+
+### Goal
+
+Remove the old Windows Server 2022 Datacenter Evaluation VM (inventoried in 01.1) now
+that the new Windows Server 2025 VM (VM 116, `DC01`) is installed, updated and backed up,
+and make sure nothing is left behind.
+
+### Theory
+
+- Keep the old system until the replacement works, then remove it so it does not use
+  resources or confuse future work.
+- When a VM is deleted in Proxmox, two options matter: **Purge from job configurations**
+  (removes the VM from backup/replication jobs) and **Destroy unreferenced disks**
+  (removes disks not attached in the VM config). Without them, orphaned disks or stale
+  job entries can remain.
+- Backups on Proxmox Backup Server are **not** deleted together with the VM.
+
+### GUI method
+
+1. The old VM was deleted from the Proxmox web interface by the learner.
+2. Checks: **Datacenter** -> **Backup** -> **Job Detail** (no entry for the old VM),
+   node -> **local-zfs** -> **VM Disks** (no disks with the old VMID),
+   **PBS-Backup** -> **Backups** (no backups of the old VM existed).
+
+### CLI verification (Proxmox shell)
+
+```bash
+qm list
+pvesm list local-zfs --content images
+zfs list -t volume
+```
+
+### Verification results
+
+- `qm list`: the old VM is gone; VM 116 `WindowsSerwer` is running. VMs 114 and 115
+  are unrelated (not part of this lab) and were left untouched.
+- `pvesm list local-zfs`: every volume belongs to an existing VMID; no orphaned disks.
+- VM 116 has three volumes: `disk-0` (EFI vars, 1 MiB), `disk-1` (system, 150 GiB),
+  `disk-2` (TPM state, 4 MiB).
+- Some VMs have no volumes on `local-zfs` because their disks are on another storage.
+
+### Lessons learned
+
+- `zfs list -t volum` fails (`invalid type`) and prints the full help: the type is
+  `volume`.
+
+Module 01 is completed.

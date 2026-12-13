@@ -4,15 +4,15 @@
 
 | Item | Value |
 |------|-------|
-| Current module | Module 01 - Windows Server Environment Preparation |
-| Current step | 01.6 - Naming conventions (domain name, server names, OUs, accounts) |
-| Last completed task | 01.5 - Post-installation and the first backup |
-| Current task | Choose the AD domain name and naming conventions |
+| Current module | Module 03 - Active Directory Fundamentals |
+| Current step | 03.1 - AD DS concepts |
+| Last completed task | 02.4 - pfSense firewall rules and connectivity tests |
+| Current task | Learn forest, domain, Domain Controller, schema and Global Catalog |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
 | Documentation status | Not started |
-| Last updated | 2026-12-01 |
+| Last updated | 2026-12-02 |
 
 ## Completed Tasks
 
@@ -26,11 +26,17 @@
 | 2026-12-01 | 01.2, 01.4 | Installation media and Windows Server 2025 installation | Done independently: VM 116, Windows Server 2025 Standard, activated. |
 | 2026-12-01 | 01.3 | Reviewing and hardening the VM configuration | GUI: discard, start at boot, start order, protection. CLI: `qm config`, `qm guest cmd`, `qm set`. Solved a VNC access problem with an SSH tunnel. |
 | 2026-12-01 | 01.5 | Post-installation and the first backup | VirtIO Guest Tools installed, ISOs detached. Protected snapshot-mode backup of VM 116 on Proxmox Backup Server (fs-freeze OK). |
+| 2026-12-01 | 01.6 | Naming conventions | Domain `ad.nodecrafts.org` (NetBIOS `HOMELAB`), server `DC01`, accounts `<initial><surname>` / `adm-`. See [naming conventions](docs/lab/naming-conventions.md). |
+| 2026-12-01 | 01.7 | Time zone, computer name and Windows Update | GMT Standard Time, NTP sync verified (`w32tm`). Renamed to `DC01`. Fully updated, active hours 06:00-00:00. |
+| 2026-12-01 | 01.8 | Decommissioning the old Windows Server 2022 VM | Old VM deleted in Proxmox. Verified with `qm list` and `pvesm list`: no orphaned disks, no backup job entries. Module 01 completed. |
+| 2026-12-01 | 02.1 | IP addressing and VLAN plan | DC01 in VLAN 20; static address `192.168.20.20/24` outside the DHCP pool. See [IP plan](docs/lab/ip-plan.md). |
+| 2026-12-01 | 02.2 | Static IP address on DC01 | Set in `ncpa.cpl`; verified with `Get-NetIPAddress` (Manual, /24), `Get-NetIPConfiguration`, ping and `Resolve-DnsName`. See [module notes](docs/modules/02-network-configuration.md). |
+| 2026-12-02 | 02.3 | DNS client settings for a future Domain Controller | Theory: AD depends on DNS (SRV records), members use only DCs as DNS, forwarder to Pi-hole. DNS stays on Pi-hole until promotion. Verified with `Get-DnsClient`, `ipconfig /all`. |
+| 2026-12-02 | 02.4 | pfSense firewall rules and connectivity tests | Found that DNS redirect/block rules would send VLAN 30 domain DNS queries to Pi-hole. Fix planned as step 03.5 (after promotion). DC01 -> Pi-hole port 53 OK. Module 02 completed. |
 
 ## Outstanding Questions
 
-- VLAN and IP addressing plan for the lab.
-- Domain name for the lab.
+- None.
 
 ## Planned Topics (requested by the learner)
 
@@ -39,8 +45,8 @@
 
 ## Unresolved Technical Issues
 
-- None.
+- pfSense DNS redirect on USERS_V30 must get an exception for Domain Controllers (step 03.5).
 
 ## Next Planned Task
 
-Step 01.7 - Windows Update, time zone and computer name.
+Step 03.2 - Installing the AD DS role.
