@@ -5,14 +5,14 @@
 | Item | Value |
 |------|-------|
 | Current module | Module 03 - Active Directory Fundamentals |
-| Current step | 03.1 - AD DS concepts |
-| Last completed task | 02.4 - pfSense firewall rules and connectivity tests |
-| Current task | Learn forest, domain, Domain Controller, schema and Global Catalog |
+| Current step | 03.4 - Post-promotion verification |
+| Last completed task | 03.3 - Promoting the first Domain Controller |
+| Current task | Re-run `dcdiag` after 24 hours |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
 | Documentation status | Not started |
-| Last updated | 2026-12-02 |
+| Last updated | 2026-12-13 |
 
 ## Completed Tasks
 
@@ -33,6 +33,9 @@
 | 2026-12-01 | 02.2 | Static IP address on DC01 | Set in `ncpa.cpl`; verified with `Get-NetIPAddress` (Manual, /24), `Get-NetIPConfiguration`, ping and `Resolve-DnsName`. See [module notes](docs/modules/02-network-configuration.md). |
 | 2026-12-02 | 02.3 | DNS client settings for a future Domain Controller | Theory: AD depends on DNS (SRV records), members use only DCs as DNS, forwarder to Pi-hole. DNS stays on Pi-hole until promotion. Verified with `Get-DnsClient`, `ipconfig /all`. |
 | 2026-12-02 | 02.4 | pfSense firewall rules and connectivity tests | Found that DNS redirect/block rules would send VLAN 30 domain DNS queries to Pi-hole. Fix planned as step 03.5 (after promotion). DC01 -> Pi-hole port 53 OK. Module 02 completed. |
+| 2026-12-13 | 03.1 | AD DS concepts | Forest, domain, DC, schema, GC, OU. Decision: dedicated VLAN 80 for domain computers. See [module notes](docs/modules/03-active-directory-fundamentals.md). |
+| 2026-12-13 | 03.2 | Installing the AD DS role | Role and RSAT tools installed; `ADDSDeployment` cmdlets available. |
+| 2026-12-13 | 03.3 | Promoting the first Domain Controller | New forest `ad.nodecrafts.org`, NetBIOS `HOMELAB`, Windows Server 2025 levels, DNS + GC. Protected backup taken before promotion. |
 
 ## Outstanding Questions
 
@@ -45,8 +48,9 @@
 
 ## Unresolved Technical Issues
 
-- pfSense DNS redirect on USERS_V30 must get an exception for Domain Controllers (step 03.5).
+- pfSense DNS redirect must get an exception for Domain Controllers for the domain client VLAN 80 (step 03.5).
+- `dcdiag` DFSREvent warning from promotion time: re-check after 24 hours (step 03.4).
 
 ## Next Planned Task
 
-Step 03.2 - Installing the AD DS role.
+Step 03.5 - pfSense DNS exception for Domain Controllers (together with VLAN 80, step 05.0), then Module 04.

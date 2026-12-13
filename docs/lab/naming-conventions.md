@@ -24,7 +24,7 @@ national characters. Fully qualified name: `<name>.ad.nodecrafts.org`.
 
 | Name | Role | Status |
 |------|------|--------|
-| `DC01` | First Domain Controller (Proxmox VM 116) | Planned |
+| `DC01` | First Domain Controller (Proxmox VM 116) | Active since 2026-12-13 |
 | `DC02` | Second Domain Controller (Module 11) | Future |
 | `FS01` | File server (Module 08) | Future |
 
