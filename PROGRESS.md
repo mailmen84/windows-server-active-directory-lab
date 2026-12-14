@@ -5,14 +5,14 @@
 | Item | Value |
 |------|-------|
 | Current module | Module 03 - Active Directory Fundamentals |
-| Current step | 03.4 - Post-promotion verification |
-| Last completed task | 03.3 - Promoting the first Domain Controller |
-| Current task | Re-run `dcdiag` after 24 hours |
+| Current step | 04.1 - Organizational Unit (OU) design |
+| Last completed task | 03.4 - Post-promotion verification |
+| Current task | Design the OU structure |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
 | Documentation status | Not started |
-| Last updated | 2026-12-13 |
+| Last updated | 2026-12-14 |
 
 ## Completed Tasks
 
@@ -36,6 +36,7 @@
 | 2026-12-13 | 03.1 | AD DS concepts | Forest, domain, DC, schema, GC, OU. Decision: dedicated VLAN 80 for domain computers. See [module notes](docs/modules/03-active-directory-fundamentals.md). |
 | 2026-12-13 | 03.2 | Installing the AD DS role | Role and RSAT tools installed; `ADDSDeployment` cmdlets available. |
 | 2026-12-13 | 03.3 | Promoting the first Domain Controller | New forest `ad.nodecrafts.org`, NetBIOS `HOMELAB`, Windows Server 2025 levels, DNS + GC. Protected backup taken before promotion. |
+| 2026-12-14 | 03.4 | Post-promotion verification | DNS (SRV records, forwarder), SYSVOL/NETLOGON, `dcdiag` OK for AD. Remaining SystemLog event 1801 (Secure Boot certificate update) tracked separately. |
 
 ## Outstanding Questions
 
@@ -49,8 +50,8 @@
 ## Unresolved Technical Issues
 
 - pfSense DNS redirect must get an exception for Domain Controllers for the domain client VLAN 80 (step 03.5).
-- `dcdiag` DFSREvent warning from promotion time: re-check after 24 hours (step 03.4).
+- Secure Boot 2023 certificate update not applied on VM 116 (event 1801, `UEFICA2023Status = NotStarted`). Plan a separate, backed-up change (Proxmox EFI disk / Microsoft guidance).
 
 ## Next Planned Task
 
-Step 03.5 - pfSense DNS exception for Domain Controllers (together with VLAN 80, step 05.0), then Module 04.
+Step 04.2 - User accounts. Step 03.5 (pfSense DNS exception) is done together with VLAN 80 (step 05.0).

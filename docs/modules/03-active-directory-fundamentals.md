@@ -122,7 +122,7 @@ Get-Service ADWS, KDC, Netlogon, NTDS, DNS | Select-Object Name, DisplayName, St
 
 ## Step 03.4 - Post-promotion verification
 
-**Status:** In progress (2026-12-13)
+**Completed:** 2026-12-14
 
 ### DNS configuration
 
@@ -157,3 +157,17 @@ Get-WinEvent -LogName "DFS Replication" -MaxEvents 15 |
   It was followed by **4602** (SYSVOL initialized) and **6018** (configuration updated
   successfully). The test reports any warning from the last 24 hours, so it is expected
   to pass when run again after 24 hours.
+
+### Re-check after 24 hours (2026-12-14)
+
+- `dcdiag /q`: **DFSREvent passed**. The only failure was **SystemLog**: event **1801**
+  (`0x709`), "Secure Boot certificates have been updated but are not yet applied to the
+  device firmware". It is not related to Active Directory.
+- `Confirm-SecureBootUEFI`: `True`. Registry
+  `HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\Servicing`:
+  `UEFICA2023Status = NotStarted`.
+- Background: Microsoft replaces the 2011 Secure Boot certificates (expiring in 2026)
+  with the 2023 certificates. Changing Secure Boot/EFI variables of a VM can make it
+  unbootable, so this is handled as a separate task with a backup (see `PROGRESS.md`).
+
+Active Directory health checks passed. Step 03.4 is completed.
