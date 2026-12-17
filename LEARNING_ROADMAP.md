@@ -67,6 +67,7 @@ Where possible, every step is done twice: GUI first, then PowerShell.
 - 08.2 NTFS vs share permissions
 - 08.3 Access-based enumeration and drive mappings via GPO
 - 08.4 TrueNAS SCALE joined to the domain (SMB with AD accounts)
+- 08.5 Print server: network printer (VLAN 40) shared from a Windows print server, published in AD and deployed with GPO; pfSense rule from the domain client VLAN
 
 ## Module 09 – PowerShell and Automation
 - 09.1 PowerShell basics: cmdlets, pipeline, objects, help

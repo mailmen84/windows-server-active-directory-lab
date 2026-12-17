@@ -4,15 +4,15 @@
 
 | Item | Value |
 |------|-------|
-| Current module | Module 03 - Active Directory Fundamentals |
-| Current step | 04.1 - Organizational Unit (OU) design |
-| Last completed task | 03.4 - Post-promotion verification |
-| Current task | Design the OU structure |
+| Current module | Module 04 - User and Group Management |
+| Current step | 04.2 - User accounts |
+| Last completed task | 04.1 - Organizational Unit (OU) design |
+| Current task | Create standard and administrative user accounts |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
 | Documentation status | Not started |
-| Last updated | 2026-12-14 |
+| Last updated | 2026-12-17 |
 
 ## Completed Tasks
 
@@ -37,6 +37,7 @@
 | 2026-12-13 | 03.2 | Installing the AD DS role | Role and RSAT tools installed; `ADDSDeployment` cmdlets available. |
 | 2026-12-13 | 03.3 | Promoting the first Domain Controller | New forest `ad.nodecrafts.org`, NetBIOS `HOMELAB`, Windows Server 2025 levels, DNS + GC. Protected backup taken before promotion. |
 | 2026-12-14 | 03.4 | Post-promotion verification | DNS (SRV records, forwarder), SYSVOL/NETLOGON, `dcdiag` OK for AD. Remaining SystemLog event 1801 (Secure Boot certificate update) tracked separately. |
+| 2026-12-17 | 04.1 | Organizational Unit (OU) design | `HOMELAB` OU tree created in ADUC, protected from deletion; verified with `Get-ADOrganizationalUnit`. See [module notes](docs/modules/04-user-and-group-management.md). |
 
 ## Outstanding Questions
 
@@ -54,4 +55,4 @@
 
 ## Next Planned Task
 
-Step 04.2 - User accounts. Step 03.5 (pfSense DNS exception) is done together with VLAN 80 (step 05.0).
+Step 04.3 - Groups. Step 03.5 (pfSense DNS exception) is done together with VLAN 80 (step 05.0).
