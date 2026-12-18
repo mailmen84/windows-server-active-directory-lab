@@ -82,3 +82,68 @@ $base = "OU=HOMELAB,$root"
   `ProtectedFromAccidentalDeletion = True`.
 - A misspelled property (`DistingushedName`) produced an empty column without an error:
   the same lesson as in step 02.2.
+
+---
+
+## Step 04.2 - User accounts
+
+**Completed:** 2026-12-18
+
+### Theory
+
+- Every administrator has **two accounts**: a standard account for daily work (no admin
+  rights) and an `adm-` account used only for administration. Malware caught while
+  browsing gets only standard user rights, and logs show **who** did what.
+- The built-in `Administrator` account becomes a **break-glass** account, used only in
+  emergencies.
+- **SamAccountName** (`HOMELAB\jkowalski`) and **UserPrincipalName**
+  (`jkowalski@ad.nodecrafts.org`) can both be used to log on.
+- **UAC:** an administrator gets two tokens at logon. Programs start with the filtered
+  token, where admin groups are "used for deny only"; full rights need
+  **Run as administrator**.
+
+### GUI method (example names)
+
+1. **HOMELAB\Users** -> **New -> User**: `jkowalski`, strong password stored in a
+   password manager, "User must change password at next logon" cleared (own account).
+2. **HOMELAB\Admins** -> **New -> User**: `adm-jkowalski`, display name
+   `Jan Kowalski (Admin)`, a different strong password.
+3. `adm-jkowalski` -> **Properties** -> **Member Of** -> **Add** -> `Domain Admins`.
+4. Sign out, sign in to DC01 as `HOMELAB\adm-jkowalski`.
+
+PowerShell equivalent (for reference):
+
+```powershell
+$base = "OU=HOMELAB,DC=ad,DC=nodecrafts,DC=org"
+New-ADUser -Name "Jan Kowalski" -GivenName Jan -Surname Kowalski -SamAccountName jkowalski `
+    -UserPrincipalName jkowalski@ad.nodecrafts.org -Path "OU=Users,$base" `
+    -AccountPassword (Read-Host -AsSecureString "Password") -Enabled $true
+New-ADUser -Name "Jan Kowalski (Admin)" -SamAccountName adm-jkowalski `
+    -UserPrincipalName adm-jkowalski@ad.nodecrafts.org -Path "OU=Admins,$base" `
+    -AccountPassword (Read-Host -AsSecureString "Password") -Enabled $true
+Add-ADGroupMember "Domain Admins" -Members adm-jkowalski
+```
+
+`Read-Host -AsSecureString` asks for the password interactively, so it never appears in
+a script or in the command history.
+
+### PowerShell verification
+
+```powershell
+Get-ADUser -Filter * -SearchBase "OU=HOMELAB,DC=ad,DC=nodecrafts,DC=org" |
+    Select-Object Name, SamAccountName, UserPrincipalName, Enabled, DistinguishedName | Format-Table -AutoSize
+Get-ADGroupMember "Domain Admins" | Select-Object Name, SamAccountName
+whoami
+whoami /groups | Select-String "Domain Admins"
+```
+
+### Verification results
+
+- Standard account in `OU=Users`, admin account in `OU=Admins`, both enabled, each with
+  its own UPN.
+- `Domain Admins`: only `Administrator` and the `adm-` account.
+- Logon as `HOMELAB\adm-...` works. In a normal PowerShell window `Domain Admins` is
+  "Group used for deny only"; in **Run as administrator** it is
+  "Mandatory group, Enabled by default, Enabled group" (UAC).
+- Both accounts first had the same display name; the admin account was renamed to
+  `... (Admin)` to tell them apart.
