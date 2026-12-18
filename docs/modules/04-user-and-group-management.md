@@ -202,3 +202,83 @@ Get-ADGroupMember "DL_Printer_HP-M234_Print" -Recursive | Select-Object Name, Sa
   `SamAccountName` matches the new name.
 - Direct member of the DL group: `GG_Family`. With `-Recursive`: the standard user
   account (the effective member).
+
+---
+
+## Step 04.4 - Bulk operations with PowerShell (CSV import)
+
+**Completed:** 2026-12-18
+
+### Goal
+
+Create many accounts at once from a CSV file, then remove them, using a safe workflow.
+There is no bulk import in the GUI.
+
+### Script building blocks
+
+- **Variables** (`$path`) store values once.
+- **Cmdlets** use Verb-Noun names (`Get-`, `New-`, `Set-`, `Remove-`).
+- **Parameters** (`-Path`, `-Enabled`) refine a cmdlet.
+- **Pipeline** `|` passes objects to the next command.
+- **`ForEach-Object { }`** runs the block for each object; `$_` is the current object.
+- `"$($_.FirstName) $($_.LastName)"` inserts values into a string; a backtick at the end
+  of a line continues the command.
+
+### Safe workflow
+
+1. One command for one object with fixed values; test it.
+2. Replace fixed values with variables / CSV fields.
+3. Wrap it in a loop.
+4. Dry run with **`-WhatIf`**.
+5. Run for real.
+6. Verify.
+
+Test accounts use the `test-` prefix so a filter cannot match real accounts.
+`Get-Help <cmdlet> -Examples` shows ready-made examples.
+
+### Commands
+
+```powershell
+# CSV file (here-string avoids the hidden .txt extension of Notepad)
+New-Item -ItemType Directory -Path C:\LabScripts -Force
+@"
+FirstName,LastName,SamAccountName
+Test,User01,test-user01
+Test,User02,test-user02
+Test,User03,test-user03
+"@ | Set-Content -Path C:\LabScripts\test-users.csv -Encoding UTF8
+Import-Csv C:\LabScripts\test-users.csv
+
+# Create (first with -WhatIf, then without it)
+$path = "OU=Users,OU=HOMELAB,DC=ad,DC=nodecrafts,DC=org"
+$password = Read-Host -AsSecureString "Initial password"
+Import-Csv C:\LabScripts\test-users.csv | ForEach-Object {
+    New-ADUser -Name "$($_.FirstName) $($_.LastName)" `
+        -GivenName $_.FirstName -Surname $_.LastName `
+        -SamAccountName $_.SamAccountName `
+        -UserPrincipalName "$($_.SamAccountName)@ad.nodecrafts.org" `
+        -Path $path -AccountPassword $password `
+        -ChangePasswordAtLogon $true -Enabled $true -WhatIf
+}
+
+# Verify
+Get-ADUser -Filter "SamAccountName -like 'test-user*'" |
+    Select-Object Name, SamAccountName, Enabled, DistinguishedName
+
+# Clean up (first with -WhatIf)
+Get-ADUser -Filter "SamAccountName -like 'test-user*'" | Remove-ADUser -WhatIf
+Get-ADUser -Filter "SamAccountName -like 'test-user*'" | Remove-ADUser -Confirm:$false
+```
+
+The initial password is read with `Read-Host -AsSecureString`, so it is never stored in a
+file, a script or the command history. `-ChangePasswordAtLogon $true` forces users to set
+their own password.
+
+### Verification results
+
+- `-WhatIf` listed three `New` operations with the correct DNs.
+- Three enabled accounts created in `OU=Users,OU=HOMELAB`.
+- `-WhatIf` listed exactly three `Remove` operations; after removal the filter returns
+  nothing.
+
+Module 04 is completed.

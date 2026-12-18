@@ -4,10 +4,10 @@
 
 | Item | Value |
 |------|-------|
-| Current module | Module 04 - User and Group Management |
-| Current step | 04.4 - Bulk operations with PowerShell |
-| Last completed task | 04.3 - Groups: scope and type, AGDLP |
-| Current task | Create accounts from a CSV file with PowerShell |
+| Current module | Module 05 - Computer and Domain Management |
+| Current step | 05.0 - Dedicated VLAN 80 for domain computers |
+| Last completed task | 04.4 - Bulk operations with PowerShell |
+| Current task | Build VLAN 80 (pfSense, DHCP, Cisco, Wi-Fi) and the DNS exception (03.5) |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
@@ -40,6 +40,7 @@
 | 2026-12-17 | 04.1 | Organizational Unit (OU) design | `HOMELAB` OU tree created in ADUC, protected from deletion; verified with `Get-ADOrganizationalUnit`. See [module notes](docs/modules/04-user-and-group-management.md). |
 | 2026-12-18 | 04.2 | User accounts | Standard and `adm-` account for the learner; `adm-` in Domain Admins; logon tested; UAC token explained. Built-in Administrator is now break-glass only. |
 | 2026-12-18 | 04.3 | Groups: scope and type, AGDLP | `GG_Family` (Global) nested in `DL_Printer_HP-M234_Print` (Domain Local). Verified with `Get-ADGroup` and `Get-ADGroupMember -Recursive`. |
+| 2026-12-18 | 04.4 | Bulk operations with PowerShell | Three `test-` accounts created from CSV with `Import-Csv | ForEach-Object { New-ADUser }`, `-WhatIf` first, then removed in bulk. Module 04 completed. |
 
 ## Outstanding Questions
 
@@ -57,4 +58,4 @@
 
 ## Next Planned Task
 
-Module 05 - Computer and Domain Management (05.0 VLAN 80). Step 03.5 (pfSense DNS exception) is done together with VLAN 80 (step 05.0).
+Step 05.1 - Client prerequisites. Step 03.5 (pfSense DNS exception) is done together with VLAN 80 (step 05.0).
