@@ -147,3 +147,58 @@ whoami /groups | Select-String "Domain Admins"
   "Mandatory group, Enabled by default, Enabled group" (UAC).
 - Both accounts first had the same display name; the admin account was renamed to
   `... (Admin)` to tell them apart.
+
+---
+
+## Step 04.3 - Groups: scope and type, AGDLP
+
+**Completed:** 2026-12-18
+
+### Theory
+
+- Permissions are granted to **groups**, never to individual users.
+- **Type:** Security (permissions) or Distribution (mailing lists only).
+- **Scope:** **Global** groups people by role; **Domain Local** describes access to one
+  resource and receives the permission; **Universal** is for multi-domain forests.
+- **AGDLP:** Accounts -> Global groups -> Domain Local groups -> Permissions.
+  A new person is added to the role group only and gets every resource of that role.
+
+### GUI method
+
+In **HOMELAB\Groups**:
+
+1. **New -> Group**: `GG_Family`, Global, Security.
+2. **New -> Group**: `DL_Printer_HP-M234_Print`, Domain local, Security.
+3. `GG_Family` -> **Members** -> add the standard user account (not the `adm-` account).
+4. `DL_Printer_HP-M234_Print` -> **Members** -> add `GG_Family`.
+
+The printer group was first named `..._Printer`; it was renamed to `..._Print`, changing
+both the name and the **pre-Windows 2000** name.
+
+The permission on the printer itself is granted in step 08.5.
+
+PowerShell equivalent (for reference):
+
+```powershell
+$path = "OU=Groups,OU=HOMELAB,DC=ad,DC=nodecrafts,DC=org"
+New-ADGroup -Name GG_Family -GroupScope Global -GroupCategory Security -Path $path
+New-ADGroup -Name DL_Printer_HP-M234_Print -GroupScope DomainLocal -GroupCategory Security -Path $path
+Add-ADGroupMember GG_Family -Members jkowalski
+Add-ADGroupMember DL_Printer_HP-M234_Print -Members GG_Family
+```
+
+### PowerShell verification
+
+```powershell
+Get-ADGroup -Filter * -SearchBase "OU=Groups,OU=HOMELAB,DC=ad,DC=nodecrafts,DC=org" |
+    Select-Object Name, SamAccountName, GroupScope, GroupCategory
+Get-ADGroupMember "DL_Printer_HP-M234_Print"
+Get-ADGroupMember "DL_Printer_HP-M234_Print" -Recursive | Select-Object Name, SamAccountName
+```
+
+### Verification results
+
+- `GG_Family`: Global, Security. `DL_Printer_HP-M234_Print`: DomainLocal, Security;
+  `SamAccountName` matches the new name.
+- Direct member of the DL group: `GG_Family`. With `-Recursive`: the standard user
+  account (the effective member).

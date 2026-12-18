@@ -52,7 +52,19 @@ use `jkowalski`.
 
 ## Organizational Units
 
-Defined in Module 04, after the domain exists.
+Top-level OU `HOMELAB` with `Users`, `Admins`, `Groups`, `Service Accounts`,
+`Computers` (`Desktops`, `Laptops`, `Test`), `Servers`, `Disabled`. See
+[Module 04 notes](../modules/04-user-and-group-management.md).
+
+## Groups
+
+| Kind | Format | Example | Contains |
+|------|--------|---------|----------|
+| Role group (Global, Security) | `GG_<role>` | `GG_Family` | User accounts |
+| Resource group (Domain Local, Security) | `DL_<resource>_<permission>` | `DL_Printer_HP-M234_Print`, `DL_Share_Family_RW` | Global groups |
+
+The suffix states the permission (`_Print`, `_Manage`, `_RW`, `_RO`). When renaming a
+group, also change the **Group name (pre-Windows 2000)** (`SamAccountName`).
 
 ## References
 
