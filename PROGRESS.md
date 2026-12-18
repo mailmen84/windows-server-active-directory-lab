@@ -4,15 +4,15 @@
 
 | Item | Value |
 |------|-------|
-| Current module | Module 03 - Active Directory Fundamentals |
-| Current step | 03.1 - AD DS concepts |
-| Last completed task | 02.4 - pfSense firewall rules and connectivity tests |
-| Current task | Learn forest, domain, Domain Controller, schema and Global Catalog |
+| Current module | Module 05 - Computer and Domain Management |
+| Current step | 05.0 - Dedicated VLAN 80 for domain computers |
+| Last completed task | 04.4 - Bulk operations with PowerShell |
+| Current task | Build VLAN 80 (pfSense, DHCP, Cisco, Wi-Fi) and the DNS exception (03.5) |
 | GUI configuration status | Not started |
 | PowerShell configuration status | Not started |
 | Verification results | Pending |
 | Documentation status | Not started |
-| Last updated | 2026-12-02 |
+| Last updated | 2026-12-18 |
 
 ## Completed Tasks
 
@@ -33,6 +33,14 @@
 | 2026-12-01 | 02.2 | Static IP address on DC01 | Set in `ncpa.cpl`; verified with `Get-NetIPAddress` (Manual, /24), `Get-NetIPConfiguration`, ping and `Resolve-DnsName`. See [module notes](docs/modules/02-network-configuration.md). |
 | 2026-12-02 | 02.3 | DNS client settings for a future Domain Controller | Theory: AD depends on DNS (SRV records), members use only DCs as DNS, forwarder to Pi-hole. DNS stays on Pi-hole until promotion. Verified with `Get-DnsClient`, `ipconfig /all`. |
 | 2026-12-02 | 02.4 | pfSense firewall rules and connectivity tests | Found that DNS redirect/block rules would send VLAN 30 domain DNS queries to Pi-hole. Fix planned as step 03.5 (after promotion). DC01 -> Pi-hole port 53 OK. Module 02 completed. |
+| 2026-12-13 | 03.1 | AD DS concepts | Forest, domain, DC, schema, GC, OU. Decision: dedicated VLAN 80 for domain computers. See [module notes](docs/modules/03-active-directory-fundamentals.md). |
+| 2026-12-13 | 03.2 | Installing the AD DS role | Role and RSAT tools installed; `ADDSDeployment` cmdlets available. |
+| 2026-12-13 | 03.3 | Promoting the first Domain Controller | New forest `ad.nodecrafts.org`, NetBIOS `HOMELAB`, Windows Server 2025 levels, DNS + GC. Protected backup taken before promotion. |
+| 2026-12-14 | 03.4 | Post-promotion verification | DNS (SRV records, forwarder), SYSVOL/NETLOGON, `dcdiag` OK for AD. Remaining SystemLog event 1801 (Secure Boot certificate update) tracked separately. |
+| 2026-12-17 | 04.1 | Organizational Unit (OU) design | `HOMELAB` OU tree created in ADUC, protected from deletion; verified with `Get-ADOrganizationalUnit`. See [module notes](docs/modules/04-user-and-group-management.md). |
+| 2026-12-18 | 04.2 | User accounts | Standard and `adm-` account for the learner; `adm-` in Domain Admins; logon tested; UAC token explained. Built-in Administrator is now break-glass only. |
+| 2026-12-18 | 04.3 | Groups: scope and type, AGDLP | `GG_Family` (Global) nested in `DL_Printer_HP-M234_Print` (Domain Local). Verified with `Get-ADGroup` and `Get-ADGroupMember -Recursive`. |
+| 2026-12-18 | 04.4 | Bulk operations with PowerShell | Three `test-` accounts created from CSV with `Import-Csv | ForEach-Object { New-ADUser }`, `-WhatIf` first, then removed in bulk. Module 04 completed. |
 
 ## Outstanding Questions
 
@@ -45,8 +53,9 @@
 
 ## Unresolved Technical Issues
 
-- pfSense DNS redirect on USERS_V30 must get an exception for Domain Controllers (step 03.5).
+- pfSense DNS redirect must get an exception for Domain Controllers for the domain client VLAN 80 (step 03.5).
+- Secure Boot 2023 certificate update not applied on VM 116 (event 1801, `UEFICA2023Status = NotStarted`). Plan a separate, backed-up change (Proxmox EFI disk / Microsoft guidance).
 
 ## Next Planned Task
 
-Step 03.2 - Installing the AD DS role.
+Step 05.1 - Client prerequisites. Step 03.5 (pfSense DNS exception) is done together with VLAN 80 (step 05.0).

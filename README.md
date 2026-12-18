@@ -72,9 +72,9 @@ Progression to the next task requires successful verification and confirmation t
 | 00 | GitHub and Project Organisation | Completed |
 | 01 | Windows Server Environment Preparation | Completed |
 | 02 | Network Configuration | Completed |
-| 03 | Active Directory Fundamentals | In Progress |
-| 04 | User and Group Management | Not Started |
-| 05 | Computer and Domain Management | Not Started |
+| 03 | Active Directory Fundamentals | Completed |
+| 04 | User and Group Management | Completed |
+| 05 | Computer and Domain Management | In Progress |
 | 06 | Group Policy Management | Not Started |
 | 07 | DNS and DHCP Services | Not Started |
 | 08 | File Servers and Permissions | Not Started |

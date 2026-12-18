@@ -34,7 +34,7 @@ Where possible, every step is done twice: GUI first, then PowerShell.
 - 03.2 Installing the AD DS role
 - 03.3 Promoting the first Domain Controller (new forest, AD-integrated DNS)
 - 03.4 Post-promotion verification (`dcdiag`, services, SYSVOL and NETLOGON)
-- 03.5 pfSense: allow DNS from VLAN 30 to the Domain Controllers (NAT redirect exception, pass rule) and test from a VLAN 30 client
+- 03.5 pfSense: allow DNS from the domain client VLAN (VLAN 80) to the Domain Controllers (NAT redirect exception, pass rule) and test from a client
 
 ## Module 04 – User and Group Management
 - 04.1 Organizational Unit (OU) design
@@ -43,6 +43,7 @@ Where possible, every step is done twice: GUI first, then PowerShell.
 - 04.4 Bulk operations with PowerShell (CSV import)
 
 ## Module 05 – Computer and Domain Management
+- 05.0 Dedicated VLAN 80 (CORP_V80) for domain computers: pfSense interface, DHCP with DC01 as DNS, Cisco switch ports, Wi-Fi SSID
 - 05.1 Client prerequisites (DNS, time, edition: Pro/Enterprise)
 - 05.2 Joining a test VM to the domain
 - 05.3 Moving computer objects into OUs
@@ -66,6 +67,7 @@ Where possible, every step is done twice: GUI first, then PowerShell.
 - 08.2 NTFS vs share permissions
 - 08.3 Access-based enumeration and drive mappings via GPO
 - 08.4 TrueNAS SCALE joined to the domain (SMB with AD accounts)
+- 08.5 Print server: network printer (VLAN 40) shared from a Windows print server, published in AD and deployed with GPO; pfSense rule from the domain client VLAN
 
 ## Module 09 – PowerShell and Automation
 - 09.1 PowerShell basics: cmdlets, pipeline, objects, help
