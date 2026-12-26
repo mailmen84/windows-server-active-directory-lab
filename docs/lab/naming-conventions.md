@@ -50,6 +50,19 @@ Logon formats: `jkowalski@ad.nodecrafts.org` (UPN) or `HOMELAB\jkowalski`.
 Real account names of the learner are not stored in this public repository; examples
 use `jkowalski`.
 
+## Workstations
+
+Decided in step 05.1 (2026-12-24). Short names by device type (NetBIOS limit: 15
+characters). Names do not reveal the owner.
+
+| Device type | Pattern | Example | OU |
+|-------------|---------|---------|----|
+| Desktop | `PC<nn>` | `PC01`, `PC02` | `HOMELAB\Computers\Desktops` |
+| Laptop | `LT<nn>` | `LT01` | `HOMELAB\Computers\Laptops` |
+| Test VM | `TEST<nn>` | `TEST01` | `HOMELAB\Computers\Test` |
+
+Rename a computer **before** joining it to the domain: the name becomes the AD object name.
+
 ## Organizational Units
 
 Top-level OU `HOMELAB` with `Users`, `Admins`, `Groups`, `Service Accounts`,
