@@ -124,8 +124,99 @@ Every future VLAN must also be added to `bridge-vids`.
 - Access points: a new SSID tagged with VLAN 80.
 - pfSense alias for the administrator PC must be updated before that PC moves.
 
-### References
+### References (05.0)
 
 - [pfSense: VLAN configuration](https://docs.netgate.com/pfsense/en/latest/vlan/configuration.html)
 - [Proxmox VE: Network configuration (VLAN-aware bridge)](https://pve.proxmox.com/wiki/Network_Configuration)
 - [Cisco Nexus 5600: Configuring VLANs](https://www.cisco.com/c/en/us/td/docs/switches/datacenter/nexus5600/sw/layer2/7x/b_5600_Layer2_Config_7x.html)
+
+---
+
+## Step 05.1 - Client prerequisites
+
+**Completed:** 2026-12-24 (Windows 11 Pro test VM)
+
+| Requirement | Check | Result |
+|-------------|-------|--------|
+| Edition Pro / Enterprise / Education (Home cannot join) | Settings > System > About | Windows 11 Pro 26H2 |
+| DNS = Domain Controller only | `Get-DnsClientServerAddress` | `192.168.20.20` (step 05.0) |
+| Time within 5 minutes of the DC (Kerberos) | `w32tm /stripchart /computer:192.168.20.20 /samples:3 /dataonly` | +2.6 s |
+| DC can be located | `nltest /dsgetdc:ad.nodecrafts.org` | `\\DC01.ad.nodecrafts.org`, flags `PDC GC DS LDAP KDC TIMESERV ...` |
+| Final computer name set before joining | Settings > System > About > Rename this PC | `TEST01` |
+
+Note: `Get-ComputerInfo` reports `WindowsProductName` as "Windows 10 Pro" on Windows 11
+(an old registry value). The build number (26xxx) and the About page are reliable.
+
+---
+
+## Step 05.2 - Joining the test VM to the domain
+
+**Completed:** 2026-12-24
+
+### GUI
+
+1. Proxmox snapshot `before-domain-join` (rollback point).
+2. Settings > System > About > **Domain or workgroup** > Change > Domain
+   `ad.nodecrafts.org`, credentials `HOMELAB\adm-jkowalski`, restart.
+3. The computer object appears in the default `Computers` container.
+4. First domain logon with the **standard** account via **Other user**.
+
+During the join the computer locates a DC, creates its computer object and sets a
+secret computer account password (the **secure channel**).
+
+### Verification
+
+| Check | Result |
+|-------|--------|
+| `whoami` / `$env:LOGONSERVER` | `homelab\jkowalski`, `\\DC01` |
+| `w32tm /query /source` (elevated) | `DC01.ad.nodecrafts.org` |
+| `net localgroup Administrators` | `Administrator`, `HOMELAB\Domain Admins`, local account - standard user is **not** a local admin |
+
+Lessons:
+
+- A standard domain user gets "Access is denied" for `w32tm` - expected.
+- An admin window must show **Administrator:** in the title bar (UAC split token).
+- Run `hostname` first: one test ran on DC01 by mistake. A Domain Controller has no
+  local groups, so `Get-LocalGroupMember` found nothing there.
+- RDP "user account is not authorized for remote login": only members of the local
+  **Administrators** or **Remote Desktop Users** groups may use RDP. Enterprise
+  approach: a domain group added through Group Policy (Module 06).
+
+### Issue found: DC01 time source
+
+`w32tm /query /status` on DC01 showed `Source: Free-running System Clock`
+(`LOCL`, Stratum 1). After promotion the forest root PDC Emulator (`Type: NT5DS`) has
+no upstream source, so the whole domain would slowly drift. Fix on DC01:
+
+```powershell
+w32tm /config /manualpeerlist:"0.pool.ntp.org,0x8 1.pool.ntp.org,0x8 2.pool.ntp.org,0x8" /syncfromflags:manual /reliable:yes /update
+Restart-Service w32time
+w32tm /resync /rediscover
+w32tm /query /status
+```
+
+Result: `Source: 0.pool.ntp.org`, Stratum 2. Time chain: pool.ntp.org -> DC01 -> domain
+members. Rollback: `w32tm /config /syncfromflags:domhier /reliable:no /update`.
+
+---
+
+## Step 05.3 - Moving computer objects into OUs
+
+**Completed:** 2026-12-26
+
+The default `Computers` container is not an OU, so Group Policy cannot be linked to
+it. ADUC: right-click `TEST01` > **Move** > `HOMELAB\Computers\Test`.
+
+```powershell
+Get-ADComputer TEST01 -Properties OperatingSystem, IPv4Address |
+    Select-Object Name, DistinguishedName, Enabled, OperatingSystem, IPv4Address
+```
+
+Result: `CN=TEST01,OU=Test,OU=Computers,OU=HOMELAB,DC=ad,DC=nodecrafts,DC=org`,
+Enabled, Windows 11 Pro, `192.168.80.150` (registered in domain DNS).
+
+### References
+
+- [Microsoft Learn: Join a computer to a domain](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/deployment/join-a-computer-to-a-domain)
+- [Microsoft Learn: Configure an authoritative time server in Windows Server](https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/configure-authoritative-time-server)
+- [Microsoft Learn: Allow log on through Remote Desktop Services](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/allow-log-on-through-remote-desktop-services)
